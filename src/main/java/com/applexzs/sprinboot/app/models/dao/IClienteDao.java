@@ -1,16 +1,11 @@
 package com.applexzs.sprinboot.app.models.dao;
 
 import com.applexzs.sprinboot.app.models.entity.Cliente;
+import org.springframework.data.repository.CrudRepository;
 
-import java.util.List;
 
-public interface IClienteDao {
 
-    public List<Cliente> findAll();
+public interface IClienteDao extends CrudRepository<Cliente, Long> {
 
-    public void save(Cliente cliente);
 
-    public Cliente findOne(Long id);
-
-    public void delete(Long id);
 }
