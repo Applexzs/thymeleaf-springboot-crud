@@ -3,11 +3,13 @@ package com.applexzs.sprinboot.app.controllers;
 
 import com.applexzs.sprinboot.app.models.dao.IClienteDao;
 import com.applexzs.sprinboot.app.models.entity.Cliente;
+import com.applexzs.sprinboot.app.models.service.IClienteService;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 
@@ -17,12 +19,12 @@ import java.util.Map;
 public class ClienteController {
 
     @Autowired
-    private IClienteDao clienteDao;
+    private IClienteService clienteService;
 
     @RequestMapping(value = "/listar", method = RequestMethod.GET)
-    public String listar(Model model){
+    public String listar(Model model) {
         model.addAttribute("titulo", "Listado de clientes");
-        model.addAttribute("clientes", clienteDao.findAll());
+        model.addAttribute("clientes", clienteService.findAll());
         return "listar";
     }
 
@@ -34,13 +36,35 @@ public class ClienteController {
         return "form";
     }
 
+    @RequestMapping(value = "/form/{id}", method = RequestMethod.GET)
+    public String editar(@PathVariable(value = "id") Long id, Map<String, Object> model) {
+        Cliente cliente = null;
+        if (id > 0) {
+            cliente = clienteService.findOne(id);
+        } else {
+            return "redirect:/listar";
+        }
+        model.put("cliente", cliente);
+        model.put("titulo", "Editar Cliente");
+        return "form";
+    }
+
     @RequestMapping(value = "/form", method = RequestMethod.POST)
     public String guardar(@Valid Cliente cliente, BindingResult result, Model model) {
-        if(result.hasErrors()) {
+        if (result.hasErrors()) {
             model.addAttribute("titulo", "Formulario de cliente");
             return "form";
         }
-        clienteDao.save(cliente);
+        clienteService.save(cliente);
         return ("redirect:listar");
+    }
+
+    @RequestMapping(value = "/eliminar/{id}")
+    public String eliminar(@PathVariable(value = "id") Long id) {
+
+        if (id > 0) {
+            clienteService.delete(id);
+        }
+        return "redirect:/listar";
     }
 }
